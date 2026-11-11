@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindMe - 분실물 찾기</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="homepage.html">FindMe</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link active" aria-current="page" href="homepage.html">HomePage</a></li>
+                    <li class="nav-item"><a class="nav-link" href="found.html">분실물 찾았어요</a></li>
+                    <li class="nav-item"><a class="nav-link" href="find.html">분실물 찾아주세요</a></li>
+                    <li class="nav-item"><a class="btn btn-outline-primary btn-sm mt-1 mt-lg-0 ms-lg-2" href="login.html">로그인</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 히어로 + 검색 -->
+    <header class="bg-body-tertiary border-bottom">
+        <div class="container py-5 text-center">
+            <h1 class="display-5 fw-bold">잃어버린 물건, FindMe에서 찾으세요</h1>
+            <p class="lead text-muted mb-4">주운 사람과 잃어버린 사람을 연결해 드립니다.</p>
+
+            <form id="search-form" class="row g-2 justify-content-center" autocomplete="off">
+                <div class="col-12 col-md-7 col-lg-6">
+                    <input type="search" class="form-control form-control-lg" id="search-q"
+                           placeholder="예: 지갑, 에어팟, 학생증" aria-label="잃어버린 물건 검색">
+                </div>
+                <div class="col-12 col-md-auto d-grid">
+                    <button type="submit" class="btn btn-primary btn-lg">주운 물건 검색</button>
+                </div>
+            </form>
+        </div>
+    </header>
+
+    <main class="container my-5">
+        <!-- 바로가기 카드 -->
+        <section class="row g-4 mb-5">
+            <div class="col-md-6">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body d-flex flex-column">
+                        <h2 class="h4 card-title">물건을 주웠어요</h2>
+                        <p class="card-text text-muted">주운 물건을 올리면 주인이 확인하고 연락할 수 있어요.</p>
+                        <div class="mt-auto d-flex gap-2">
+                            <a href="write.html?type=found" class="btn btn-success">주운 물건 등록</a>
+                            <a href="found.html" class="btn btn-outline-secondary">목록 보기</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body d-flex flex-column">
+                        <h2 class="h4 card-title">물건을 잃어버렸어요</h2>
+                        <p class="card-text text-muted">잃어버린 물건을 올려두면 습득하신 분이 연락할 수 있어요.</p>
+                        <div class="mt-auto d-flex gap-2">
+                            <a href="write.html?type=find" class="btn btn-danger">잃어버린 물건 등록</a>
+                            <a href="find.html" class="btn btn-outline-secondary">목록 보기</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 최근 글 -->
+        <div id="alert-area"></div>
+        <section class="row g-4 mb-5">
+            <div class="col-lg-6">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="h5 mb-0">최근 습득물</h2>
+                    <a href="found.html" class="small">더 보기</a>
+                </div>
+                <div id="recent-found" class="list-group"></div>
+            </div>
+            <div class="col-lg-6">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="h5 mb-0">최근 분실물</h2>
+                    <a href="find.html" class="small">더 보기</a>
+                </div>
+                <div id="recent-find" class="list-group"></div>
+            </div>
+        </section>
+
+        <!-- 이용 방법 -->
+        <section class="mb-5">
+            <h2 class="h4 text-center mb-4">이용 방법</h2>
+            <div class="row g-4 text-center">
+                <div class="col-md-4">
+                    <div class="fs-1 fw-bold text-primary">1</div>
+                    <h3 class="h6">글 올리기</h3>
+                    <p class="text-muted small mb-0">잃어버렸거나 주운 물건의 사진, 장소, 날짜를 적어 올려요.</p>
+                </div>
+                <div class="col-md-4">
+                    <div class="fs-1 fw-bold text-primary">2</div>
+                    <h3 class="h6">검색하고 연락하기</h3>
+                    <p class="text-muted small mb-0">카테고리와 장소로 찾아보고, 내 물건 같으면 연락해요.</p>
+                </div>
+                <div class="col-md-4">
+                    <div class="fs-1 fw-bold text-primary">3</div>
+                    <h3 class="h6">돌려받기</h3>
+                    <p class="text-muted small mb-0">글에 없는 특징으로 본인 확인을 한 뒤 반환하고, 글을 '반환 완료'로 바꿔요.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 개인정보 안내 -->
+        <div class="alert alert-secondary" role="note">
+            <strong>개인정보 안내</strong>
+            학생증, 신분증, 카드를 올릴 때는 이름, 학번, 카드번호를 가려 주세요.
+            연락처는 글에 직접 적지 마세요.
+        </div>
+    </main>
+
+    <footer class="border-top py-4 text-center text-muted small">
+        &copy; FindMe
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        // ===== 설정 =====
+        const API_BASE = '/api';            // 백엔드 주소 (다른 포트면 'http://localhost:3000/api')
+        const RECENT_SIZE = 5;              // 각 목록에 보여줄 최근 글 수
+        const USE_MOCK_ON_ERROR = true;     // 백엔드가 아직 없을 때 임시 데이터로 화면 확인
+
+        const CATEGORY_LABEL = {
+            electronics: '전자기기', wallet: '지갑', card: '카드/학생증',
+            bag: '가방', clothes: '의류', etc: '기타'
+        };
+
+        // 백엔드 연결 전 확인용 임시 데이터
+        const MOCK = {
+            found: [
+                { id: 1, category: 'electronics', title: '[AirPods] 학생회관 앞에서 주웠습니다.',
+                  location: '학생회관', occurred_at: '2026-11-06', status: 'open' },
+                { id: 2, category: 'wallet', title: '[지갑] 중앙도서관 2층 리딩존입니다.',
+                  location: '중앙도서관', occurred_at: '2026-11-08', status: 'open' }
+            ],
+            find: [
+                { id: 101, category: 'bag', title: '[가방] 도서관에서 노트북 가방을 잃어버렸습니다.',
+                  location: '중앙도서관', occurred_at: '2026-11-05', status: 'open' },
+                { id: 102, category: 'etc', title: '[텀블러] 학생식당에 두고 온 것 같아요.',
+                  location: '학생식당', occurred_at: '2026-11-07', status: 'open' }
+            ]
+        };
+
+        // ===== 요소 =====
+        const alertEl = document.getElementById('alert-area');
+        const searchForm = document.getElementById('search-form');
+        const searchQ = document.getElementById('search-q');
+        const listEls = {
+            found: document.getElementById('recent-found'),
+            find: document.getElementById('recent-find')
+        };
+
+        // ===== 유틸 (textContent 사용 → XSS 방지) =====
+        function el(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined) node.textContent = text;
+            return node;
+        }
+
+        // 'YYYY-MM-DD' 는 그대로, ISO 시각은 브라우저 로컬 날짜로 변환
+        function formatDate(value) {
+            if (!value) return '';
+            const s = String(value);
+            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+            const d = new Date(s);
+            if (isNaN(d)) return s.slice(0, 10);
+            const pad = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        }
+
+        // ===== 검색: found.html 로 이동 (잃어버린 사람이 주운 물건을 찾는 흐름) =====
+        searchForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const q = searchQ.value.trim();
+            location.href = 'found.html' + (q ? '?q=' + encodeURIComponent(q) : '');
+        });
+
+        // ===== 데이터 불러오기 =====
+        async function fetchRecent(type) {
+            const p = new URLSearchParams({ type, status: 'open', page: 1, size: RECENT_SIZE });
+            const res = await fetch(`${API_BASE}/posts?${p.toString()}`);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            const items = Array.isArray(data) ? data : (data.items || []);
+            return items.slice(0, RECENT_SIZE);
+        }
+
+        function renderRecent(type, items) {
+            const box = listEls[type];
+            box.replaceChildren();
+
+            if (items.length === 0) {
+                box.appendChild(el('div', 'list-group-item text-center text-muted py-4', '등록된 글이 없습니다.'));
+                return;
+            }
+
+            items.forEach(item => {
+                const a = el('a', 'list-group-item list-group-item-action');
+                a.href = `detail.html?id=${encodeURIComponent(item.id)}`;
+
+                a.appendChild(el('div', 'fw-semibold text-break', item.title || '(제목 없음)'));
+
+                const metaText = [
+                    CATEGORY_LABEL[item.category] || '기타',
+                    item.location,
+                    formatDate(item.occurred_at)
+                ].filter(Boolean).join(' · ');
+                a.appendChild(el('small', 'text-muted', metaText));
+
+                box.appendChild(a);
+            });
+        }
+
+        function showAlert(message) {
+            alertEl.replaceChildren();
+            if (message) alertEl.appendChild(el('div', 'alert alert-warning', message));
+        }
+
+        async function loadRecent(type) {
+            listEls[type].replaceChildren(el('div', 'list-group-item text-center text-muted py-4', '불러오는 중...'));
+            try {
+                renderRecent(type, await fetchRecent(type));
+                return true;
+            } catch (err) {
+                if (USE_MOCK_ON_ERROR) {
+                    renderRecent(type, MOCK[type].slice(0, RECENT_SIZE));
+                    return false;
+                }
+                listEls[type].replaceChildren(el('div', 'list-group-item text-danger text-center py-4',
+                    '목록을 불러오지 못했습니다.'));
+                return true;
+            }
+        }
+
+        // ===== 실행 =====
+        Promise.all([loadRecent('found'), loadRecent('find')]).then(results => {
+            if (results.includes(false)) showAlert('서버에 연결할 수 없어 임시 데이터를 표시합니다.');
+        });
+    </script>
+</body>
+</html>

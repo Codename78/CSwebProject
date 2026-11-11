@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>글쓰기 - FindMe</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <style>
+        #preview { max-width: 100%; height: auto; border-radius: .5rem; background: #f8f9fa; }
+        .chip { display: inline-block; margin: 0 .35rem .35rem 0; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">FindMe</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="/">HomePage</a></li>
+                    <li class="nav-item"><a class="nav-link" href="found.html">분실물 찾았어요</a></li>
+                    <li class="nav-item"><a class="nav-link" href="find.html">분실물 찾아주세요</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-4" style="max-width: 820px;">
+        <h1 class="h3 mb-3">글쓰기</h1>
+
+        <div id="alert" class="alert alert-danger d-none" role="alert"></div>
+
+        <form id="write-form" class="card card-body shadow-sm" autocomplete="off" novalidate>
+            <!-- 글 종류 -->
+            <div class="mb-4">
+                <div class="btn-group" role="group" aria-label="글 종류">
+                    <input type="radio" class="btn-check" name="type" id="type-found" value="found" checked>
+                    <label class="btn btn-outline-success" for="type-found">물건을 주웠어요</label>
+                    <input type="radio" class="btn-check" name="type" id="type-find" value="find">
+                    <label class="btn btn-outline-primary" for="type-find">물건을 잃어버렸어요</label>
+                </div>
+            </div>
+
+            <!-- 사진 -->
+            <div class="mb-4">
+                <label for="image" class="form-label fw-semibold">사진 (선택)</label>
+                <input type="file" class="form-control" id="image" accept="image/jpeg,image/png,image/webp">
+                <div class="form-text">JPG, PNG, WEBP. 사진을 고르면 물체를 자동으로 인식하고, 사진에 저장된 촬영 위치와 날짜가 있으면 보여 줘요.</div>
+                <div id="image-error" class="text-danger small mt-1 d-none"></div>
+
+                <div id="image-panel" class="mt-3 d-none">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <canvas id="preview"></canvas>
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <span id="image-info" class="text-muted small"></span>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" id="image-clear">사진 지우기</button>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <!-- 물체 인식 결과 -->
+                            <div class="mb-3">
+                                <div class="fw-semibold small mb-1">🔍 인식된 물체</div>
+                                <div id="detect-status" class="text-muted small"></div>
+                                <div id="detect-chips" class="mt-1"></div>
+                                <div id="detect-note" class="small mt-1 text-muted"></div>
+                                <div id="person-warn" class="alert alert-warning py-2 small mt-2 mb-0 d-none">
+                                    사람이 찍힌 사진이에요. 얼굴이 나오는 사진은 올리지 않는 걸 권장해요.
+                                </div>
+                            </div>
+
+                            <!-- 사진 속 위치/날짜 정보 -->
+                            <div>
+                                <div class="fw-semibold small mb-1">📍 사진에 저장된 정보</div>
+                                <div id="exif-status" class="text-muted small"></div>
+                                <div id="exif-gps" class="small mt-1 d-none">
+                                    <div>촬영 위치: <span id="gps-text"></span></div>
+                                    <div class="mt-1">
+                                        <a id="gps-map" class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener noreferrer">지도에서 보기</a>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" id="gps-address-btn">주소로 변환</button>
+                                    </div>
+                                    <div id="gps-address" class="mt-2 d-none">
+                                        <span id="gps-address-text"></span>
+                                        <button type="button" class="btn btn-sm btn-primary ms-1" id="gps-use">장소란에 넣기</button>
+                                    </div>
+                                    <div class="text-muted mt-2">사진을 찍은 곳이라 실제로 주운 장소와 다를 수 있어요.</div>
+                                </div>
+                                <div id="exif-date" class="small mt-2 d-none">
+                                    촬영 날짜: <span id="date-text"></span>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary ms-1" id="date-use">날짜에 반영</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 본문 -->
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="category" class="form-label">카테고리</label>
+                    <select class="form-select" id="category" name="category" required>
+                        <option value="">선택해 주세요</option>
+                        <option value="electronics">전자기기</option>
+                        <option value="wallet">지갑</option>
+                        <option value="card">카드/학생증</option>
+                        <option value="bag">가방</option>
+                        <option value="clothes">의류</option>
+                        <option value="etc">기타</option>
+                    </select>
+                    <div id="category-note" class="form-text"></div>
+                </div>
+                <div class="col-md-6">
+                    <label for="occurred_at" class="form-label" id="date-label">습득한 날</label>
+                    <input type="date" class="form-control" id="occurred_at" name="occurred_at" required>
+                </div>
+                <div class="col-12">
+                    <label for="location" class="form-label">장소</label>
+                    <input type="text" class="form-control" id="location" name="location" maxlength="100" placeholder="예: 학생회관 앞 벤치" required>
+                </div>
+                <div class="col-12">
+                    <label for="title" class="form-label">제목</label>
+                    <input type="text" class="form-control" id="title" name="title" maxlength="200" required>
+                </div>
+                <div class="col-12">
+                    <label for="content" class="form-label">내용</label>
+                    <textarea class="form-control" id="content" name="content" rows="6" maxlength="5000" required></textarea>
+                    <div class="form-text">이름, 학번, 카드번호, 전화번호는 적지 마세요. 주인 확인용 특징은 글에 쓰지 않고 남겨 두세요.</div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4">
+                <a href="found.html" class="btn btn-outline-secondary" id="cancel-link">취소</a>
+                <button type="submit" class="btn btn-primary" id="submit-btn">등록</button>
+            </div>
+        </form>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/detector.js"></script>
+    <script>
+    (function () {
+        'use strict';
+
+        // ===== 설정 =====
+        const API_POSTS = '/api/posts';
+        const MAX_DIM = 1600;                        // 업로드 전에 긴 변을 이 크기로 줄임
+        const JPEG_QUALITY = 0.85;
+        const MAX_ORIGINAL_BYTES = 30 * 1024 * 1024; // 원본 제한 (브라우저에서 줄여서 보내므로 서버 5MB 한도와 별개)
+        const URL_EXIFR = 'https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/lite.umd.js';
+
+        // 물체 인식은 js/detector.js 가 맡는다.
+        //  - 내 모델: models/config.json + models/model.onnx
+        //  - 설정이 없으면 기본 모델(COCO-SSD)
+        const Detector = window.FindMeDetector;
+
+        const $ = (id) => document.getElementById(id);
+        const form = $('write-form');
+
+        let token = 0;              // 사진을 연달아 바꿀 때 이전 작업 결과가 화면을 덮어쓰지 않게 함
+        let imageBlob = null;       // 서버로 보낼 사진 (EXIF 가 제거된 JPEG)
+        let gps = null;             // { latitude, longitude }
+        let exifDate = null;        // 'YYYY-MM-DD'
+        let addressText = '';
+
+        // ===== 공통 유틸 =====
+        function showAlert(msg) {
+            const el = $('alert');
+            el.textContent = msg;
+            el.classList.remove('d-none');
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        function hideAlert() { $('alert').classList.add('d-none'); }
+
+        function todayStr() {
+            const d = new Date();
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+
+        let exifrPromise = null;
+        function loadExifr() {
+            if (window.exifr) return Promise.resolve();
+            if (!exifrPromise) {
+                exifrPromise = new Promise((resolve, reject) => {
+                    const s = document.createElement('script');
+                    s.src = URL_EXIFR;
+                    s.onload = resolve;
+                    s.onerror = () => reject(new Error('exifr'));
+                    document.head.appendChild(s);
+                }).catch((e) => { exifrPromise = null; throw e; });
+            }
+            return exifrPromise;
+        }
+
+        // ===== 글 종류에 따른 문구 =====
+        function currentType() {
+            return form.querySelector('input[name="type"]:checked').value;
+        }
+        function applyType() {
+            const t = currentType();
+            $('date-label').textContent = t === 'found' ? '습득한 날' : '잃어버린 날';
+            $('cancel-link').href = t === 'found' ? 'found.html' : 'find.html';
+            $('title').placeholder = t === 'found'
+                ? '예: [지갑] 중앙도서관 2층에서 주웠습니다.'
+                : '예: [가방] 도서관에서 노트북 가방을 잃어버렸습니다.';
+        }
+        form.querySelectorAll('input[name="type"]').forEach((r) => r.addEventListener('change', applyType));
+
+        // ===== 사진 선택 =====
+        function resetImageResult() {
+            imageBlob = null;
+            gps = null;
+            exifDate = null;
+            addressText = '';
+            $('image-error').classList.add('d-none');
+            $('image-panel').classList.add('d-none');
+            $('detect-status').textContent = '';
+            $('detect-chips').replaceChildren();
+            $('detect-note').textContent = '';
+            $('person-warn').classList.add('d-none');
+            $('exif-status').textContent = '';
+            $('exif-gps').classList.add('d-none');
+            $('exif-date').classList.add('d-none');
+            $('gps-address').classList.add('d-none');
+            $('gps-address-btn').disabled = false;
+            $('gps-address-btn').textContent = '주소로 변환';
+            $('category-note').textContent = '';
+        }
+
+        function imageError(msg) {
+            const el = $('image-error');
+            el.textContent = msg;
+            el.classList.remove('d-none');
+        }
+
+        $('image-clear').addEventListener('click', () => {
+            token++;
+            $('image').value = '';
+            resetImageResult();
+        });
+
+        $('image').addEventListener('change', (e) => handleFile(e.target.files[0]));
+
+        async function handleFile(file) {
+            const my = ++token;
+            resetImageResult();
+            if (!file) return;
+
+            if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+                $('image').value = '';
+                return imageError('JPG, PNG, WEBP 이미지만 올릴 수 있습니다. (아이폰 HEIC 사진은 JPG 로 변환해 주세요)');
+            }
+            if (file.size > MAX_ORIGINAL_BYTES) {
+                $('image').value = '';
+                return imageError('사진이 너무 큽니다. (최대 30MB)');
+            }
+
+            $('image-panel').classList.remove('d-none');
+            $('exif-status').textContent = '사진 정보를 읽는 중…';
+            $('detect-status').textContent = '준비 중…';
+
+            // 1) 원본 파일에서 위치/날짜 읽기 (원본에만 EXIF 가 남아 있음)
+            readExif(file, my);
+
+            // 2) 캔버스에 그리면서 EXIF 가 없는 JPEG 로 다시 만들기 (위치 정보가 서버로 올라가지 않음)
+            let canvas;
+            try {
+                canvas = await drawToCanvas(file);
+                const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', JPEG_QUALITY));
+                if (my !== token) return;
+                if (!blob) throw new Error('toBlob');
+                imageBlob = blob;
+                $('image-info').textContent = canvas.width + '×' + canvas.height + ' · ' + (blob.size / 1024).toFixed(0) + 'KB (위치 정보 제거됨)';
+            } catch (err) {
+                if (my !== token) return;
+                $('image').value = '';
+                resetImageResult();
+                return imageError('사진을 처리하지 못했습니다. 다른 사진으로 시도해 주세요.');
+            }
+
+            // 3) 물체 인식 (업로드용 사진은 위에서 이미 만들었으므로 박스가 그려져도 영향 없음)
+            detectObjects(canvas, my);
+        }
+
+        async function drawToCanvas(file) {
+            let src, w, h, cleanup = () => {};
+            try {
+                // EXIF 회전 값을 반영해서 읽음 (폰 사진이 옆으로 누워 보이는 문제 방지)
+                src = await createImageBitmap(file, { imageOrientation: 'from-image' });
+                w = src.width; h = src.height;
+                cleanup = () => src.close && src.close();
+            } catch (e) {
+                const url = URL.createObjectURL(file);
+                src = await new Promise((resolve, reject) => {
+                    const img = new Image();
+                    img.onload = () => resolve(img);
+                    img.onerror = reject;
+                    img.src = url;
+                });
+                w = src.naturalWidth; h = src.naturalHeight;
+                cleanup = () => URL.revokeObjectURL(url);
+            }
+            const scale = Math.min(1, MAX_DIM / Math.max(w, h));
+            const canvas = $('preview');
+            canvas.width = Math.max(1, Math.round(w * scale));
+            canvas.height = Math.max(1, Math.round(h * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#fff';                     // 투명 PNG 는 흰 배경으로
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
+            cleanup();
+            return canvas;
+        }
+
+        // ===== EXIF (촬영 위치, 날짜) =====
+        async function readExif(file, my) {
+            try {
+                await loadExifr();
+                const [pos, meta] = await Promise.all([
+                    window.exifr.gps(file).catch(() => null),
+                    window.exifr.parse(file, ['DateTimeOriginal', 'CreateDate']).catch(() => null)
+                ]);
+                if (my !== token) return;
+
+                const lat = pos && Number(pos.latitude);
+                const lng = pos && Number(pos.longitude);
+                if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && !(lat === 0 && lng === 0)) {
+                    gps = { latitude: lat, longitude: lng };
+                }
+
+                const d = meta && (meta.DateTimeOriginal || meta.CreateDate);
+                if (d instanceof Date && !isNaN(d)) {
+                    const s = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+                    if (s <= todayStr()) exifDate = s;
+                }
+
+                renderExif();
+            } catch (err) {
+                if (my !== token) return;
+                $('exif-status').textContent = '사진 정보를 읽지 못했습니다.';
+            }
+        }
+
+        function renderExif() {
+            if (!gps && !exifDate) {
+                $('exif-status').textContent = '이 사진에는 위치·날짜 정보가 없어요. (메신저로 받은 사진이나 위치 저장을 끈 사진은 정보가 지워져 있어요)';
+                return;
+            }
+            $('exif-status').textContent = '';
+
+            if (gps) {
+                const lat = gps.latitude.toFixed(5), lng = gps.longitude.toFixed(5);
+                $('gps-text').textContent = '위도 ' + lat + ', 경도 ' + lng;
+                $('gps-map').href = 'https://www.openstreetmap.org/?mlat=' + lat + '&mlon=' + lng + '#map=17/' + lat + '/' + lng;
+                $('exif-gps').classList.remove('d-none');
+            } else {
+                $('exif-status').textContent = '사진에 위치 정보는 없어요.';
+            }
+
+            if (exifDate) {
+                $('date-text').textContent = exifDate;
+                $('exif-date').classList.remove('d-none');
+            }
+        }
+
+        $('date-use').addEventListener('click', () => {
+            if (exifDate) $('occurred_at').value = exifDate;
+        });
+
+        // 좌표 → 주소 (사용자가 버튼을 눌렀을 때만 OpenStreetMap Nominatim 에 좌표를 보냄)
+        $('gps-address-btn').addEventListener('click', async () => {
+            if (!gps) return;
+            const btn = $('gps-address-btn');
+            btn.disabled = true;
+            btn.textContent = '변환 중…';
+            try {
+                const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=ko&lat=' + gps.latitude + '&lon=' + gps.longitude;
+                const res = await fetch(url, { headers: { Accept: 'application/json' } });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                if (!data || !data.display_name) throw new Error('empty');
+
+                // "건물, 도로, 동, 시, 도, 우편번호, 대한민국" → 큰 단위부터 순서를 뒤집고 국가·우편번호는 뺌
+                const parts = data.display_name.split(', ').filter((p) => !/^\d{4,6}$/.test(p) && p !== '대한민국');
+                addressText = parts.reverse().join(' ').slice(0, 100);
+                $('gps-address-text').textContent = addressText;
+                $('gps-address').classList.remove('d-none');
+                btn.textContent = '다시 변환';
+            } catch (e) {
+                btn.textContent = '주소로 변환';
+                showAlert('주소를 가져오지 못했습니다. 잠시 후 다시 시도하거나 장소를 직접 입력해 주세요.');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        $('gps-use').addEventListener('click', () => {
+            if (addressText) $('location').value = addressText;
+        });
+
+        // ===== 물체 인식 =====
+        async function detectObjects(canvas, my) {
+            const status = $('detect-status');
+            status.textContent = '인식 모델을 불러오는 중… (처음 한 번은 시간이 걸려요)';
+            try {
+                await Detector.load();
+                if (my !== token) return;
+                status.textContent = '물체를 찾는 중…';
+                const preds = await Detector.detect(canvas);
+                if (my !== token) return;
+                drawBoxes(canvas, preds);
+                renderDetections(preds);
+            } catch (err) {
+                console.error(err);
+                if (my !== token) return;
+                status.textContent = '물체 인식을 사용할 수 없어요: ' + (err && err.message ? err.message : '알 수 없는 오류') + ' (카테고리는 직접 선택해 주세요)';
+            }
+        }
+
+        function drawBoxes(canvas, preds) {
+            const ctx = canvas.getContext('2d');
+            const lw = Math.max(2, Math.round(canvas.width / 300));
+            const fs = Math.max(12, Math.round(canvas.width / 45));
+            ctx.lineWidth = lw;
+            ctx.font = 'bold ' + fs + 'px sans-serif';
+            ctx.textBaseline = 'top';
+            preds.forEach((p) => {
+                const [x, y, w, h] = p.bbox;
+                ctx.strokeStyle = '#0d6efd';
+                ctx.strokeRect(x, y, w, h);
+                const label = Detector.labelKo(p.class) + ' ' + Math.round(p.score * 100) + '%';
+                const tw = ctx.measureText(label).width + 8;
+                const ty = Math.max(0, y - fs - 4);
+                ctx.fillStyle = '#0d6efd';
+                ctx.fillRect(x, ty, tw, fs + 4);
+                ctx.fillStyle = '#fff';
+                ctx.fillText(label, x + 4, ty + 2);
+            });
+        }
+
+        function renderDetections(preds) {
+            const status = $('detect-status');
+            const chips = $('detect-chips');
+            const note = $('detect-note');
+            chips.replaceChildren();
+            const modelName = Detector.source === 'custom' ? '내 모델' : '기본 모델';
+
+            if (preds.length === 0) {
+                status.textContent = Detector.source === 'custom'
+                    ? '인식된 물체가 없어요. 카테고리를 직접 선택해 주세요.'
+                    : '인식된 물체가 없어요. 지갑·카드·이어폰 같은 작은 물건은 기본 모델이 인식하지 못해요. 카테고리를 직접 선택해 주세요.';
+                note.textContent = '인식 모델: ' + modelName;
+                return;
+            }
+            status.textContent = '';
+
+            // 종류별로 개수와 최고 확신도를 모음
+            const groups = new Map();
+            preds.forEach((p) => {
+                const g = groups.get(p.class) || { count: 0, best: 0 };
+                g.count += 1;
+                g.best = Math.max(g.best, p.score);
+                groups.set(p.class, g);
+            });
+            [...groups.entries()].sort((a, b) => b[1].best - a[1].best).forEach(([cls, g]) => {
+                const span = document.createElement('span');
+                span.className = 'badge text-bg-primary chip';
+                span.textContent = Detector.labelKo(cls) + (g.count > 1 ? ' ×' + g.count : '') + ' ' + Math.round(g.best * 100) + '%';
+                chips.appendChild(span);
+            });
+
+            if (groups.has('person')) $('person-warn').classList.remove('d-none');
+
+            // 카테고리 추천: 확신도가 가장 높은 "카테고리로 연결되는" 물체 기준. 사용자가 이미 고른 값은 건드리지 않음
+            const select = $('category');
+            const validCats = [...select.options].map((o) => o.value).filter(Boolean);
+            const pick = [...groups.entries()]
+                .filter(([cls]) => validCats.includes(Detector.categoryOf(cls)))
+                .sort((a, b) => b[1].best - a[1].best)[0];
+
+            if (pick) {
+                const cat = Detector.categoryOf(pick[0]);
+                if (!select.value) {
+                    select.value = cat;
+                    $('category-note').textContent = '사진에서 "' + Detector.labelKo(pick[0]) + '"을(를) 인식해 자동으로 골랐어요. 맞는지 확인해 주세요.';
+                }
+                note.textContent = '인식 결과는 참고용이에요. (인식 모델: ' + modelName + ')';
+            } else {
+                note.textContent = '카테고리를 정할 만한 물체는 없었어요. 직접 선택해 주세요. (인식 모델: ' + modelName + ')';
+            }
+        }
+
+        // 사용자가 카테고리를 직접 바꾸면 자동 선택 안내 문구는 지움
+        $('category').addEventListener('change', () => { $('category-note').textContent = ''; });
+
+        // ===== 등록 =====
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideAlert();
+
+            const type = currentType();
+            const category = $('category').value;
+            const title = $('title').value.trim();
+            const content = $('content').value.trim();
+            const place = $('location').value.trim();
+            const occurredAt = $('occurred_at').value;
+
+            if (!category) return showAlert('카테고리를 선택해 주세요.');
+            if (!occurredAt) return showAlert('날짜를 입력해 주세요.');
+            if (occurredAt > todayStr()) return showAlert('오늘 이후 날짜는 입력할 수 없습니다.');
+            if (!place || place.length > 100) return showAlert('장소는 1~100자로 입력해 주세요.');
+            if (!title || title.length > 200) return showAlert('제목은 1~200자로 입력해 주세요.');
+            if (!content || content.length > 5000) return showAlert('내용은 1~5000자로 입력해 주세요.');
+            if ($('image').files[0] && !imageBlob) return showAlert('사진을 처리하는 중입니다. 잠시 후 다시 눌러 주세요.');
+
+            const fd = new FormData();
+            fd.append('type', type);
+            fd.append('category', category);
+            fd.append('title', title);
+            fd.append('content', content);
+            fd.append('location', place);
+            fd.append('occurred_at', occurredAt);
+            if (imageBlob) fd.append('image', imageBlob, 'photo.jpg');
+
+            const btn = $('submit-btn');
+            btn.disabled = true;
+            btn.textContent = '등록 중…';
+            try {
+                const res = await fetch(API_POSTS, { method: 'POST', body: fd });
+                const data = await res.json().catch(() => ({}));
+                if (res.status === 401) {
+                    location.href = '/login.html?next=' + encodeURIComponent(location.pathname + location.search);
+                    return;
+                }
+                if (!res.ok) throw new Error(data.message || '등록하지 못했습니다.');
+                // detail.html 을 만들면 'detail.html?id=' + data.id 로 바꾸세요
+                location.href = type === 'found' ? 'found.html' : 'find.html';
+            } catch (err) {
+                showAlert(err instanceof TypeError ? '서버에 연결할 수 없습니다.' : err.message);
+                btn.disabled = false;
+                btn.textContent = '등록';
+            }
+        });
+
+        // ===== 시작 =====
+        (function init() {
+            const t = new URLSearchParams(location.search).get('type');
+            if (t === 'find') $('type-find').checked = true;
+            $('occurred_at').max = todayStr();
+            $('occurred_at').value = todayStr();
+            applyType();
+
+            // 로그인 필수: 비로그인이면 로그인 화면으로 보냄 (돌아올 주소 포함)
+            fetch('/api/auth/me')
+                .then((r) => r.json())
+                .then((d) => {
+                    if (!d.user) location.replace('/login.html?next=' + encodeURIComponent(location.pathname + location.search));
+                })
+                .catch(() => showAlert('서버에 연결할 수 없습니다. 서버를 켠 뒤 http://localhost:3000 으로 접속해 주세요.'));
+        })();
+    })();
+    </script>
+</body>
+</html>
