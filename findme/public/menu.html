@@ -10,15 +10,23 @@
                 <li class="nav-item"><a class="nav-link" href="/">HomePage</a></li>
                 <li class="nav-item"><a class="nav-link" href="/found.html">분실물 찾았어요</a></li>
                 <li class="nav-item"><a class="nav-link" href="/find.html">분실물 찾아주세요</a></li>
+                <li class="nav-item" id="nav-mypage">
+                    <a class="nav-link" href="/mypage">마이페이지<span id="nav-unread" class="badge rounded-pill text-bg-danger ms-1 d-none"></span></a>
+                </li>
                 <li class="nav-item"><a class="btn btn-outline-primary btn-sm mt-1 mt-lg-0 ms-lg-2" href="/login.html">로그인</a></li>
             </ul>
         </div>
     </div>
 </nav>
 <script>
-    // 현재 주소와 같은 메뉴에 active 표시
     (function () {
-        function norm(p) { return (p === '/' || p === '/index.html') ? '/homepage.html' : p; }
+        // 현재 주소와 같은 메뉴에 active 표시
+        // 대화 화면(/chat/번호)은 마이페이지 메뉴로 표시
+        function norm(p) {
+            if (p === '/' || p === '/index.html') return '/homepage.html';
+            if (p.indexOf('/chat/') === 0) return '/mypage';
+            return p;
+        }
         var here = norm(location.pathname);
         document.querySelectorAll('#navbarSupportedContent .nav-link').forEach(function (a) {
             if (norm(a.pathname) === here) {
@@ -26,5 +34,24 @@
                 a.setAttribute('aria-current', 'page');
             }
         });
+
+        // 안 읽은 채팅 수 표시. 로그인하지 않았으면(401) 마이페이지 메뉴를 숨김
+        fetch('/api/chats/unread', { credentials: 'same-origin' })
+            .then(function (res) {
+                if (res.status === 401) {
+                    document.getElementById('nav-mypage').classList.add('d-none');
+                    return null;
+                }
+                return res.ok ? res.json() : null;
+            })
+            .then(function (data) {
+                if (!data) return;
+                var n = typeof data === 'number' ? data : Number(data.unread != null ? data.unread : (data.count != null ? data.count : data.total));
+                if (!Number.isFinite(n) || n <= 0) return;
+                var badge = document.getElementById('nav-unread');
+                badge.textContent = n > 99 ? '99+' : String(n);
+                badge.classList.remove('d-none');
+            })
+            .catch(function () { /* 서버가 꺼져 있으면 배지만 생략 */ });
     })();
 </script>

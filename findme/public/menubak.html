@@ -1,0 +1,30 @@
+<!-- 공통 메뉴 (views/menu.html). 각 페이지가 EJS include 로 불러온다. -->
+<nav class="navbar navbar-expand-lg bg-body-tertiary">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">FindMe</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link" href="/">HomePage</a></li>
+                <li class="nav-item"><a class="nav-link" href="/found.html">분실물 찾았어요</a></li>
+                <li class="nav-item"><a class="nav-link" href="/find.html">분실물 찾아주세요</a></li>
+                <li class="nav-item"><a class="btn btn-outline-primary btn-sm mt-1 mt-lg-0 ms-lg-2" href="/login.html">로그인</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<script>
+    // 현재 주소와 같은 메뉴에 active 표시
+    (function () {
+        function norm(p) { return (p === '/' || p === '/index.html') ? '/homepage.html' : p; }
+        var here = norm(location.pathname);
+        document.querySelectorAll('#navbarSupportedContent .nav-link').forEach(function (a) {
+            if (norm(a.pathname) === here) {
+                a.classList.add('active');
+                a.setAttribute('aria-current', 'page');
+            }
+        });
+    })();
+</script>

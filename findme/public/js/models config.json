@@ -1,0 +1,23 @@
+{
+    "enabled": true,
+    "model": "/models/model.onnx",
+    "format": "yolov8",
+    "inputSize": 640,
+    "scoreThreshold": 0.4,
+    "iouThreshold": 0.5,
+    "labels": ["wallet", "card", "airpods", "keys", "phone"],
+    "labelsKo": {
+        "wallet": "지갑",
+        "card": "카드/학생증",
+        "airpods": "에어팟",
+        "keys": "열쇠",
+        "phone": "휴대폰"
+    },
+    "categories": {
+        "wallet": "wallet",
+        "card": "card",
+        "airpods": "electronics",
+        "keys": "etc",
+        "phone": "electronics"
+    }
+}

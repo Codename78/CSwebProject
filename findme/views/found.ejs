@@ -3,32 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>분실물 찾아주세요 - FindMe</title>
+    <title>분실물 찾았어요 - FindMe</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg bg-body-tertiary">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="index.html">FindMe</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item"><a class="nav-link" href="index.html">HomePage</a></li>
-                    <li class="nav-item"><a class="nav-link" href="found.html">분실물 찾았어요</a></li>
-                    <li class="nav-item"><a class="nav-link active" aria-current="page" href="find.html">분실물 찾아주세요</a></li>
-                </ul>
-            </div>
-        </div>
-    </nav>
+    <%- include('menu.html') %>
 
     <main class="container mt-5">
         <div class="d-flex justify-content-between align-items-center mb-2">
-            <h2 class="mb-0">분실물 찾아주세요</h2>
-            <a href="write.html?type=find" class="btn btn-primary">글쓰기</a>
+            <h2 class="mb-0">분실물 찾았어요</h2>
+            <a href="write.html?type=found" class="btn btn-primary">글쓰기</a>
         </div>
-        <p class="text-muted">잃어버린 물건을 올려두면 습득하신 분이 연락할 수 있어요.</p>
+        <p class="text-muted">주운 물건을 올려두면 주인이 확인하고 연락할 수 있어요.</p>
         <hr>
 
         <!-- 검색 / 필터 -->
@@ -46,7 +32,7 @@
             </div>
             <div class="col-md-2">
                 <select class="form-select" id="filter-status" aria-label="상태">
-                    <option value="open">찾는 중</option>
+                    <option value="open">보관 중</option>
                     <option value="resolved">반환 완료</option>
                     <option value="">전체</option>
                 </select>
@@ -73,7 +59,7 @@
     <script src="/js/auth.js"></script>
     <script>
         // ===== 설정 =====
-        const TYPE = 'find';
+        const TYPE = 'found';
         const PAGE_SIZE = 10;
         const API_BASE = '/api';            // 백엔드 주소 (다른 포트면 'http://localhost:3000/api')
         const USE_MOCK_ON_ERROR = true;     // 백엔드가 아직 없을 때 임시 데이터로 화면 확인
@@ -85,11 +71,11 @@
 
         // 백엔드 연결 전 확인용 임시 데이터
         const MOCK_ITEMS = [
-            { id: 101, category: 'bag', title: '[가방] 도서관에서 노트북 가방을 잃어버렸습니다.',
-              content: '회색 백팩입니다. 안에 노트북이 있어요.', location: '중앙도서관',
-              occurred_at: '2026-11-05', status: 'open', image_url: null },
-            { id: 102, category: 'etc', title: '[텀블러] 학생식당에 두고 온 것 같아요.',
-              content: '스타벅스 흰색 텀블러입니다.', location: '학생식당',
+            { id: 1, category: 'electronics', title: '[AirPods] 학생회관 앞에서 주웠습니다.',
+              content: '학생회관 앞 벤치 위에서 발견했습니다.', location: '학생회관',
+              occurred_at: '2026-11-06', status: 'open', image_url: null },
+            { id: 2, category: 'wallet', title: '[지갑] 중앙도서관 2층 리딩존입니다.',
+              content: '검은색 가죽 지갑입니다. 안에 학생증이 있습니다.', location: '중앙도서관',
               occurred_at: '2026-11-07', status: 'open', image_url: null }
         ];
 
@@ -139,6 +125,7 @@
         }
 
         // applied → URL
+        // file:// 로 직접 열면 pushState 가 SecurityError 를 던질 수 있으므로 실패해도 동작은 계속한다.
         function writeStateToUrl(page, replace = false) {
             const p = new URLSearchParams();
             if (applied.category) p.set('category', applied.category);
@@ -147,11 +134,12 @@
             if (page > 1) p.set('page', page);
             const search = '?' + p.toString();
 
-            // file:// 등에서 pushState 가 SecurityError 를 내도 검색은 계속 동작하게 한다(주소만 갱신되지 않음)
             try {
                 if (replace) history.replaceState(null, '', search);
                 else if (search !== location.search) history.pushState(null, '', search);
-            } catch (e) { /* 무시 */ }
+            } catch (err) {
+                console.warn('URL 갱신 실패 (file:// 로 열었을 수 있음):', err);
+            }
         }
 
         // ===== 데이터 불러오기 =====
@@ -229,7 +217,7 @@
                 head.appendChild(el('h5', 'mb-1 text-break', item.title || '(제목 없음)'));
                 const badge = item.status === 'resolved'
                     ? el('span', 'badge text-bg-secondary flex-shrink-0', '반환 완료')
-                    : el('span', 'badge text-bg-danger flex-shrink-0', '찾는 중');
+                    : el('span', 'badge text-bg-success flex-shrink-0', '보관 중');
                 head.appendChild(badge);
 
                 const metaText = [
